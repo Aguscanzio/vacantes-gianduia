@@ -2,14 +2,18 @@
 
 ## Estado
 
-Se preparó la versión web con la interfaz de VACANTES, acceso por contraseña, base compartida, archivos privados y lectura en el navegador. La versión de escritorio sigue disponible. La publicación en Vercel y la importación a Supabase requieren un proyecto configurado.
+Se preparó la versión web con la interfaz de VACANTES, acceso por contraseña, base compartida, archivos privados y lectura en el navegador. La versión de escritorio sigue disponible. Repositorio privado: https://github.com/Aguscanzio/vacantes-gianduia
+
+Proyecto Vercel: https://vercel.com/agustin-canzio/vacantes-gianduia
+
+Se inició una publicación desde archivos en Vercel. Falta configurar Supabase e importar la base. Vercel todavía no tiene acceso al repositorio GitHub para despliegues automáticos.
 
 ## Próximos pasos
 
-1. Elegir la organización de Supabase y crear un proyecto dedicado. Ejecutar `supabase/schema.sql`.
+1. Confirmar la organización de Supabase y crear un proyecto dedicado. Ejecutar `supabase/schema.sql`.
 2. Crear las cuentas autorizadas y agregar cada UUID a `public.vacantes_members`. Cada miembro tiene acceso completo.
 3. En la PC que conserva VACANTES, ejecutar el importador primero sin `--apply` para consultar cantidades. Para migrar, configurar `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY` en la sesión local y agregar `--apply --partner-name "Nombre del segundo socio gerente"`. El parámetro `--db` apunta a `outputs/MisVacantes/Datos/seleccion.sqlite` en el equipo original y `--folder` a la carpeta CV del escritorio. La clave de servicio se usa solo en esa PC.
-4. Importar el repositorio privado en Vercel. Configurar las variables públicas indicadas en README y publicar.
+4. Configurar las variables públicas en el proyecto Vercel existente y volver a publicar. Dar acceso al repositorio a la integración de GitHub de Vercel para activar publicaciones automáticas.
 5. Ingresar con una cuenta autorizada y revisar una búsqueda, un ingreso futuro, el organigrama y la apertura de un CV original. Confirmar acceso desde las otras dos cuentas antes de dejar de usar la versión local.
 
 ## Archivos principales
