@@ -6,7 +6,7 @@ Se preparó la versión web con la interfaz de VACANTES, acceso por contraseña,
 
 Proyecto Vercel: https://vercel.com/agustin-canzio/vacantes-gianduia
 
-Se inició una publicación desde archivos en Vercel. Falta configurar Supabase e importar la base. Vercel todavía no tiene acceso al repositorio GitHub para despliegues automáticos.
+La publicación desde archivos terminó correctamente en https://vacantes-gianduia.vercel.app . La página aún requiere configurar Supabase para funcionar. Falta configurar Supabase e importar la base. Vercel todavía no tiene acceso al repositorio GitHub para despliegues automáticos.
 
 ## Próximos pasos
 
@@ -28,4 +28,3 @@ Se inició una publicación desde archivos en Vercel. Falta configurar Supabase 
 ## Límites
 
 Los archivos DOC antiguos y TIFF requieren conversión a un formato compatible para nuevas cargas web. La lectura de imágenes depende de la nitidez y del equipo. La migración conserva el texto ya extraído en la aplicación local. La descarga de respaldo contiene datos estructurados y texto, los originales se respaldan por separado. No subir respaldos ni claves al repositorio.
-
