@@ -2,29 +2,29 @@
 
 ## Estado
 
-Se preparó la versión web con la interfaz de VACANTES, acceso por contraseña, base compartida, archivos privados y lectura en el navegador. La versión de escritorio sigue disponible. Repositorio privado: https://github.com/Aguscanzio/vacantes-gianduia
+- Repositorio privado https://github.com/Aguscanzio/vacantes-gianduia
+- Web https://vacantes-gianduia.vercel.app
+- Proyecto Vercel https://vercel.com/agustin-canzio/vacantes-gianduia
+- Supabase tiene la base compartida, las políticas de acceso y 3.645 perfiles de texto migrados desde la PC, junto con el estado de las búsquedas y el organigrama.
+- Se creó una cuenta inicial de Recursos Humanos, pendiente de confirmar por correo. Las otras dos cuentas se agregan cuando se disponga de sus correos.
+- Por decisión del usuario se conserva el plan gratuito y los originales permanecen en la carpeta CV de la PC. La web permite vincular una carpeta local y abrir archivos por nombre y huella digital. Desde otra PC se necesita una copia autorizada de esa carpeta para abrir los originales.
 
-Proyecto Vercel: https://vercel.com/agustin-canzio/vacantes-gianduia
+## Continuación
 
-La publicación desde archivos terminó correctamente en https://vacantes-gianduia.vercel.app . La página aún requiere configurar Supabase para funcionar. Falta configurar Supabase e importar la base. Vercel todavía no tiene acceso al repositorio GitHub para despliegues automáticos.
+1. Confirmar la cuenta inicial por correo e ingresar a la web. Cambiar la contraseña desde el menú.
+2. Vincular la carpeta CV desde el navegador de la PC que contiene los originales. Revisar apertura de un archivo, una búsqueda y el organigrama.
+3. Para sumar compañeros, crear cada usuario en Supabase Auth y agregar su UUID a public.vacantes_members. Solo los miembros activos pueden leer y modificar la base.
+4. Dar acceso al repositorio a la integración de GitHub de Vercel para habilitar publicaciones automáticas. La publicación actual se hizo desde archivos.
+5. Conservar una copia de seguridad local de los originales y de la aplicación de escritorio hasta verificar el uso compartido.
 
-## Próximos pasos
+## Archivos
 
-1. Confirmar la organización de Supabase y crear un proyecto dedicado. Ejecutar `supabase/schema.sql`.
-2. Crear las cuentas autorizadas y agregar cada UUID a `public.vacantes_members`. Cada miembro tiene acceso completo.
-3. En la PC que conserva VACANTES, ejecutar el importador primero sin `--apply` para consultar cantidades. Para migrar, configurar `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY` en la sesión local y agregar `--apply --partner-name "Nombre del segundo socio gerente"`. El parámetro `--db` apunta a `outputs/MisVacantes/Datos/seleccion.sqlite` en el equipo original y `--folder` a la carpeta CV del escritorio. La clave de servicio se usa solo en esa PC.
-4. Configurar las variables públicas en el proyecto Vercel existente y volver a publicar. Dar acceso al repositorio a la integración de GitHub de Vercel para activar publicaciones automáticas.
-5. Ingresar con una cuenta autorizada y revisar una búsqueda, un ingreso futuro, el organigrama y la apertura de un CV original. Confirmar acceso desde las otras dos cuentas antes de dejar de usar la versión local.
-
-## Archivos principales
-
-- `src/local-ui.js` conserva las vistas y reglas de VACANTES.
-- `src/bridge.js` conecta las acciones con Supabase y lee los archivos.
-- `src/workbook.js` lee planillas XLSX.
-- `scripts/build.cjs` prepara la salida web y los recursos de lectura.
-- `scripts/importar_local.py` importa datos y originales desde la PC. Sin `--apply` solo informa cantidades.
-- `supabase/schema.sql` define las tablas, permisos y depósito privado.
+- src/local-ui.js conserva las vistas y reglas del sistema.
+- src/bridge.js conecta la aplicación con Supabase y permite vincular carpetas locales.
+- scripts/build.cjs construye la web. Requiere PUBLIC_SUPABASE_URL y PUBLIC_SUPABASE_KEY.
+- supabase/schema.sql define tablas y permisos.
+- scripts/importar_local.py es el importador inicial. Su opción --apply sube originales al depósito privado. No ejecutarla para la modalidad local actual sin revisar el espacio disponible.
 
 ## Límites
 
-Los archivos DOC antiguos y TIFF requieren conversión a un formato compatible para nuevas cargas web. La lectura de imágenes depende de la nitidez y del equipo. La migración conserva el texto ya extraído en la aplicación local. La descarga de respaldo contiene datos estructurados y texto, los originales se respaldan por separado. No subir respaldos ni claves al repositorio.
+Las imágenes escaneadas dependen de la calidad de lectura. Los DOC antiguos requieren conversión a DOCX o PDF para nuevas lecturas web. Los originales locales no se sincronizan entre computadoras. Nunca subir claves de servicio, nómina ni CV al repositorio.
