@@ -9,6 +9,27 @@ const $=s=>document.querySelector(s)
 const gate=$('#webGate'), message=$('#webMessage'), form=$('#webLogin')
 const fail=e=>{throw Error(e?.message||String(e))}
 let client,worker
+let cvDirectory, localFiles=new Map()
+function folderDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open('vacantes-local',1);r.onupgradeneeded=()=>r.result.createObjectStore('settings');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
+async function directorySetting(value){const db=await folderDB();return new Promise((resolve,reject)=>{const tx=db.transaction('settings',value?'readwrite':'readonly'),s=tx.objectStore('settings'),r=value?s.put(value,'directory'):s.get('directory');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);tx.oncomplete=()=>db.close()})}
+async function indexFolder(dir){
+ const map=new Map()
+ async function walk(d){for await(const [name,h] of d.entries()){if(h.kind==='directory')await walk(h);else{const k=name.toLocaleLowerCase();map.set(k,[...(map.get(k)||[]),h])}}}
+ await walk(dir);localFiles=map
+}
+async function localOriginal(id,name){
+ if(!localFiles.size&&cvDirectory){
+  const permission=await cvDirectory.requestPermission({mode:'read'})
+  if(permission==='granted')await indexFolder(cvDirectory)
+ }
+ const matches=localFiles.get((name||'').toLocaleLowerCase())||[]
+ for(const h of matches){const f=typeof h.getFile==='function'?await h.getFile():h;if(await sha(await f.arrayBuffer())===id)return f}
+ throw Error('El original está en la PC. Vinculá la carpeta CV desde el menú y verificá que contenga este archivo.')
+}
+async function linkFolder(){
+ if(!window.showDirectoryPicker){$('#webFolderInput').click();return}
+ try{const dir=await window.showDirectoryPicker({mode:'read'});await directorySetting(dir);cvDirectory=dir;await indexFolder(dir);alert('Carpeta CV vinculada en este navegador. Los originales permanecen en la PC.')}catch(e){if(e.name!=='AbortError')alert(e.message)}
+}
 pdf.GlobalWorkerOptions.workerSrc='/assets/pdf.worker.min.mjs'
 async function ocr(image){
  if(!worker)worker=await createWorker('spa',1,{workerPath:'/assets/worker.min.js',corePath:'/assets/core',langPath:'/assets/lang'})
@@ -71,8 +92,7 @@ async function query(action,obj={}){
    const id=obj.id||window.C?.find(c=>c.file===obj.name)?.id
    const {data:row,error}=await client.from('vacantes_cv').select('path,body').eq('id',id||'').single()
    if(error||!row)throw Error('No se encontró el archivo.')
-   const {data,error:err}=await client.storage.from('vacantes-cv').download(row.path)
-   if(err)fail(err)
+   const data=await localOriginal(id,row.body.originalName)
    if(action==='open'){
     const link=URL.createObjectURL(data)
     if(popup)popup.location.href=link
@@ -106,14 +126,12 @@ async function upload(files){
    if(lookup)fail(lookup)
    if(existing){dup++;continue}
    const parsed=await extract(f),path=id+'.'+ext
-   const {error:storageError}=await client.storage.from('vacantes-cv').upload(path,f,{upsert:false,contentType:f.type||'application/octet-stream'})
-   if(storageError&&!String(storageError.message).includes('already exists'))fail(storageError)
    const {error}=await client.from('vacantes_cv').insert({id,path,body:{id,...parsed,date:new Date().toISOString().slice(0,10),originalName:f.name}})
    if(error)fail(error)
    ok++
   }catch(e){errors.push(f.name+': '+e.message)}
  }
- status.textContent=ok+' nuevos · '+dup+' duplicados · '+errors.length+' errores'
+ status.textContent=ok+' nuevos · '+dup+' duplicados · '+errors.length+' errores · originales en la PC'
  if(errors.length)alert(errors.slice(0,12).join('\n'))
  if(window.refreshVacantes)await window.refreshVacantes()
 }
@@ -139,6 +157,23 @@ async function start(){
   }catch{}
  },30000)
  gate.hidden=true
+ cvDirectory=await directorySetting().catch(()=>null)
+ const logout=$('#webLogout')
+ const link=document.createElement('button');link.textContent='Vincular carpeta CV';link.onclick=linkFolder;logout.before(link)
+ const scan=document.createElement('button');scan.textContent='Revisar carpeta CV';scan.onclick=async()=>{
+  try{
+   if(!cvDirectory&&!localFiles.size){await linkFolder();return}
+   if(cvDirectory){const permission=await cvDirectory.requestPermission({mode:'read'});if(permission!=='granted')return;await indexFolder(cvDirectory)}
+   const files=[];for(const entries of localFiles.values())for(const h of entries){const f=typeof h.getFile==='function'?await h.getFile():h;if(/\.(pdf|docx|png|jpe?g|jfif|webp|bmp)$/i.test(f.name))files.push(f)}
+   if(files.length)await upload(files)
+  }catch(e){alert(e.message)}
+ };logout.before(scan)
+ const folderInput=document.createElement('input');folderInput.type='file';folderInput.id='webFolderInput';folderInput.hidden=true;folderInput.multiple=true;folderInput.setAttribute('webkitdirectory','');document.body.append(folderInput)
+ folderInput.onchange=()=>{localFiles=new Map();for(const f of folderInput.files){const k=f.name.toLocaleLowerCase();localFiles.set(k,[...(localFiles.get(k)||[]),f])}alert('Carpeta vinculada para esta sesión.')}
+ const password=document.createElement('button');password.textContent='Cambiar contraseña';logout.before(password)
+ const dialog=document.createElement('dialog');dialog.innerHTML='<form><h2>Cambiar contraseña</h2><label>Nueva contraseña<input type="password" minlength="8" required autocomplete="new-password"></label><button>Guardar</button><button type="button">Cancelar</button><p role="status"></p></form>';document.body.append(dialog)
+ password.onclick=()=>dialog.showModal();dialog.querySelector('[type=button]').onclick=()=>dialog.close()
+ dialog.querySelector('form').onsubmit=async e=>{e.preventDefault();const input=dialog.querySelector('input');const {error}=await client.auth.updateUser({password:input.value});if(error){dialog.querySelector('p').textContent=error.message;return}input.value='';dialog.close();alert('Contraseña actualizada.')}
  document.querySelector('#webFiles').onchange=async e=>{const files=[...e.target.files];e.target.value='';if(files.length)await upload(files).catch(e=>alert(e.message))}
  $('#webLogout').onclick=async()=>{await client.auth.signOut();location.reload()}
  const script=document.createElement('script');script.src='/ui.js';document.body.append(script)
