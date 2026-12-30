@@ -18,11 +18,13 @@ Para desarrollo local, servir `dist` con cualquier servidor HTTP local después 
 
 Ingresar con correo y contraseña. El botón Subir CV permite seleccionar varios archivos. Los PDF y DOCX se leen en el navegador. Las imágenes PNG y JPG y los PDF escaneados se procesan con reconocimiento de texto en el navegador. Convertir los archivos DOC antiguos a DOCX o PDF. Los resultados con lectura incompleta se marcan para revisión.
 
-Las modificaciones de búsquedas, nómina, dependencias, criterios y seguimiento se guardan en la base compartida. Si otra persona guardó cambios antes, la aplicación pide recargar para evitar sobrescribirlos. Los originales quedan en un depósito privado.
+Las modificaciones de búsquedas, nómina, dependencias, criterios y seguimiento se guardan en la base compartida. Si otra persona guardó cambios antes, la aplicación pide recargar para evitar sobrescribirlos.
+
+En la modalidad actual los originales de CV permanecen en la PC. Usá «Vincular carpeta CV» para abrirlos desde el navegador de la computadora que tiene esa carpeta. «Revisar carpeta CV» incorpora los perfiles nuevos y evita duplicados por contenido. Los perfiles y el texto extraído se comparten entre miembros autorizados. Para abrir un original desde otra PC, esa PC necesita una copia autorizada de la carpeta y vincularla. Si el navegador no permite recordar la carpeta, se vuelve a seleccionar en cada sesión.
 
 ## Datos y acceso
 
-Este repositorio contiene código y recursos visuales. Los CV, la nómina y las claves de servicio se mantienen fuera de GitHub. El acceso a la base y a los archivos requiere una cuenta activa en `vacantes_members`. Cada integrante autorizado tiene acceso completo al sistema.
+Este repositorio contiene código y recursos visuales. Los CV, la nómina y las claves de servicio se mantienen fuera de GitHub. El acceso a la base requiere una cuenta activa en `vacantes_members`. Cada integrante autorizado tiene acceso completo al sistema.
 
 Ver `HANDOFF.md` para la migración y los pendientes de publicación.
 
